@@ -36,12 +36,6 @@ fi
 # Init completion once, after every fpath change above (incl. .zshrc.local)
 autoload -Uz compinit && compinit
 
-# diff-so-fancy
-if type diff-so-fancy &>/dev/null; then
-  git config --global core.pager "diff-so-fancy | less --tabs=4 -RFX"
-  git config --global interactive.diffFilter "diff-so-fancy --patch"
-fi
-
 # Retain colors when piping to less
 export LESS="-R --quit-if-one-screen --no-init"
 

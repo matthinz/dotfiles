@@ -15,11 +15,26 @@ function set_git {
   fi
 }
 
-# Use `less` as a pager for some commands
-set_git pager.diff less
-set_git pager.log less
+# unset_git <key>
+function unset_git {
+  local key="$1"
+  if git config --global --get-all "$key" > /dev/null 2>&1; then
+    run git config --global --unset-all "$key"
+  fi
+}
+
+# Use diff-so-fancy for diff, log and show (brew.sh installs it first).
+# A pager.<command> setting would override core.pager, so make sure none is set.
+if command -v diff-so-fancy > /dev/null 2>&1; then
+  set_git core.pager "diff-so-fancy | less --tabs=4 -RFX"
+  set_git interactive.diffFilter "diff-so-fancy --patch"
+  unset_git pager.diff
+  unset_git pager.log
+  unset_git pager.show
+fi
+
+# Plain `less` for reflog
 set_git pager.reflog less
-set_git pager.show less
 
 # Use `main` as the default branch
 set_git init.defaultBranch main
