@@ -1,52 +1,83 @@
 #!/usr/bin/env bash
+#
+# Symlink every file tracked under files/ into $HOME.
+#
+# - Links that already point at the repo are left alone.
+# - An existing file with different contents is backed up first.
+# - A file's `<name>.install.sh` runs when its link is created or changed.
+# - Links for files that were removed from the repo since the last install
+#   are deleted (tracked in a manifest under ~/.local/state/dotfiles).
 
 set -euo pipefail
 
-FILES_DIR=files
-INSTALLER_SUFFIX=.install.sh
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
 
-IFS=$'\n'
+FILES_DIR="$PWD/files"
+INSTALLER_SUFFIX=.install.sh
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
+MANIFEST="$STATE_DIR/manifest"
+MADE_DIRS=""
 
 function install_file {
-  FILE="$1"; shift
-  SOURCE_FILE="${FILES_DIR}/${FILE}"
-  DEST_FILE="${HOME}/${FILE}"
-  ABS_SOURCE="$(cd "$(dirname "$SOURCE_FILE")" && pwd)/$(basename "$SOURCE_FILE")"
+  local rel="$1"
+  local src="$FILES_DIR/$rel"
+  local dest="$HOME/$rel"
 
-  if [ -L "$DEST_FILE" ]; then
-    rm "$DEST_FILE"
-  elif [ -f "$DEST_FILE" ]; then
+  if [ -L "$dest" ] && [ "$(readlink "$dest")" = "$src" ]; then
+    return 0
+  fi
 
-    EXISTING_MD5=$(md5sum "$DEST_FILE" |  awk '{ print $1 }')
-    NEW_MD5=$(md5sum "$SOURCE_FILE" | awk '{ print $1 }')
-
-    if [ "$NEW_MD5" != "$EXISTING_MD5" ]; then
-      BACKUP_FILE="$DEST_FILE.$(date +%Y%m%d%H%M%S).bak"
-      echo "Back up existing file: $DEST_FILE -> $BACKUP_FILE"
-      mv "$DEST_FILE" "$BACKUP_FILE"
+  if [ -L "$dest" ]; then
+    run rm "$dest"
+  elif [ -e "$dest" ]; then
+    if cmp -s "$src" "$dest"; then
+      run rm "$dest"
     else
-      rm "$DEST_FILE"
+      run mv "$dest" "$dest.$(date +%Y%m%d%H%M%S).bak"
     fi
   fi
 
-  mkdir -p "$(dirname "$DEST_FILE")"
+  local dir; dir="$(dirname "$dest")"
+  if [ ! -d "$dir" ] && ! grep -qxF "$dir" <<< "$MADE_DIRS"; then
+    run mkdir -p "$dir"
+    # In a dry run the directory is not really made, so remember it
+    MADE_DIRS+="$dir"$'\n'
+  fi
 
-  echo "$ABS_SOURCE -> $DEST_FILE"
-  ln -s "$ABS_SOURCE" "$DEST_FILE"
+  run ln -s "$src" "$dest"
 
-  INSTALL_SCRIPT="${SOURCE_FILE}${INSTALLER_SUFFIX}"
-  if test -f "$INSTALL_SCRIPT"; then
-    echo "Executing install script $INSTALL_SCRIPT"
-    source "$INSTALL_SCRIPT" "$DEST_FILE"
+  if [ -f "$src$INSTALLER_SUFFIX" ]; then
+    run bash "$src$INSTALLER_SUFFIX" "$dest"
   fi
 }
 
-for f in $(find -L $FILES_DIR -type f | sed "s#^${FILES_DIR}/##")
-do
-  if [[ "$f" == *.install.sh ]]; then
-    # This is an installer. Ignore.
+# Only files tracked by git, so editor junk and local state are never linked.
+CURRENT=""
+while IFS= read -r -d '' path; do
+  rel="${path#files/}"
+  if [[ "$rel" == *"$INSTALLER_SUFFIX" ]]; then
     continue
   fi
+  CURRENT+="$rel"$'\n'
+done < <(git ls-files -z -- files)
+CURRENT="$(printf '%s' "$CURRENT" | sort)"
 
-  install_file "$f"
-done
+while IFS= read -r rel; do
+  install_file "$rel"
+done <<< "$CURRENT"
+
+# Remove links to files that have left the repo since the last install.
+if [ -f "$MANIFEST" ]; then
+  while IFS= read -r rel; do
+    dest="$HOME/$rel"
+    if [ -L "$dest" ] && [[ "$(readlink "$dest")" == "$FILES_DIR/"* ]]; then
+      run rm "$dest"
+    fi
+  done < <(comm -23 "$MANIFEST" <(echo "$CURRENT"))
+fi
+
+if [ "$DRY_RUN" != "1" ]; then
+  mkdir -p "$STATE_DIR"
+  echo "$CURRENT" > "$MANIFEST"
+fi

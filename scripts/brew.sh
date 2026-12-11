@@ -1,34 +1,50 @@
 #!/usr/bin/env bash
+#
+# Install Homebrew and any missing packages. Installed packages are not
+# upgraded; run `brew upgrade` for that.
 
 set -euo pipefail
 
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+PACKAGES=(
+  asdf
+  choosy
+  diff-so-fancy
+  ffmpeg
+  ghostty
+  git
+  git-lfs
+  pandoc
+  rclone
+  rectangle
+  starship
+  the_silver_searcher
+  zsh-completions
+)
+
 if ! command -v brew > /dev/null 2>&1; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  run /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
   # Put the new brew on PATH for the rest of this script
   for BREW in /opt/homebrew/bin/brew /usr/local/bin/brew; do
-    [ -x "$BREW" ] && eval "$("$BREW" shellenv)" && break
+    if [ -x "$BREW" ]; then
+      eval "$("$BREW" shellenv)"
+      break
+    fi
   done
 fi
 
-function brew_install {
-  PACKAGE=$1; shift
-  if brew list $PACKAGE > /dev/null 2>&1; then
-    echo "$PACKAGE is already installed."
-  else
-    brew install $PACKAGE
-  fi
-}
+if command -v brew > /dev/null 2>&1; then
+  INSTALLED="$( (brew list -1 --formula; brew list -1 --cask) 2>/dev/null )"
+else
+  # Dry run on a machine without Homebrew: every package is missing.
+  INSTALLED=""
+fi
 
-brew_install asdf
-brew_install choosy
-brew_install diff-so-fancy
-brew_install ffmpeg
-brew_install ghostty
-brew_install git
-brew_install git-lfs
-brew_install pandoc
-brew_install rclone
-brew_install rectangle
-brew_install starship
-brew_install the_silver_searcher
-brew_install zsh-completions
+for PACKAGE in "${PACKAGES[@]}"; do
+  if ! grep -qx "$PACKAGE" <<< "$INSTALLED"; then
+    run brew install "$PACKAGE"
+  fi
+done
