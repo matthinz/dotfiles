@@ -21,7 +21,6 @@ zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}
 # Git autocomplete
 zstyle ':completion:*:*:git:*' script ~/.zsh/git-completion.bash
 fpath=(~/.zsh $fpath)
-autoload -Uz compinit && compinit
 
 export EDITOR=vim
 export PAGER=
@@ -31,10 +30,11 @@ LOCAL_ZSHRC=~/.zshrc.local
 [ -f $LOCAL_ZSHRC ] && source $LOCAL_ZSHRC
 
 if type brew &>/dev/null; then
-  FPATH=$(brew --prefix)/share/zsh-completions:$FPATH
-  autoload -Uz compinit
-  compinit
+  fpath=("$(brew --prefix)/share/zsh-completions" $fpath)
 fi
+
+# Init completion once, after every fpath change above (incl. .zshrc.local)
+autoload -Uz compinit && compinit
 
 # diff-so-fancy
 if type diff-so-fancy &>/dev/null; then
