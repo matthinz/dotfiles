@@ -21,9 +21,9 @@ function install_file {
     NEW_MD5=$(md5sum "$SOURCE_FILE" | awk '{ print $1 }')
 
     if [ "$NEW_MD5" != "$EXISTING_MD5" ]; then
-      echo "Back up existing file: $DEST_FILE"
-      (rm "$DEST_FILE.bak" || true) 2>&1 > /dev/null
-      mv -f "$DEST_FILE" "$DEST_FILE.bak"
+      BACKUP_FILE="$DEST_FILE.$(date +%Y%m%d%H%M%S).bak"
+      echo "Back up existing file: $DEST_FILE -> $BACKUP_FILE"
+      mv "$DEST_FILE" "$BACKUP_FILE"
     else
       rm "$DEST_FILE"
     fi

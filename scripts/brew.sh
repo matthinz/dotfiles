@@ -1,5 +1,13 @@
-if [ ! which brew 2> /dev/null ]; then
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if ! command -v brew > /dev/null 2>&1; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  # Put the new brew on PATH for the rest of this script
+  for BREW in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    [ -x "$BREW" ] && eval "$("$BREW" shellenv)" && break
+  done
 fi
 
 function brew_install {

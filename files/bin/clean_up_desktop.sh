@@ -8,7 +8,7 @@ FOLDER_TO_SCAN=$(dirname "$ARCHIVE_FOLDER")
 mkdir -p "$ARCHIVE_FOLDER"  > /dev/null 2>&1
 xattr -w com.apple.metadata:_kMDItemUserTags "(Gray)" "$ARCHIVE_FOLDER" > /dev/null 2>&1
 
-FILES_TO_ARCHIVE=$(find "$FOLDER_TO_SCAN" -maxdepth 1 -ctime +3 -exec sh -c 'xattr -p com.apple.metadata:_kMDItemUserTags "$1" >/dev/null 2>&1 || echo "$1"' sh {} \;)
+FILES_TO_ARCHIVE=$(find "$FOLDER_TO_SCAN" -mindepth 1 -maxdepth 1 -ctime +3 -exec sh -c 'xattr -p com.apple.metadata:_kMDItemUserTags "$1" >/dev/null 2>&1 || echo "$1"' sh {} \;)
 
 if [ -z "$FILES_TO_ARCHIVE" ]; then
   FILE_COUNT=0
