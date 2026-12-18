@@ -1,6 +1,6 @@
 ---
 name: tldr
-description: Shape output for a reader with ADHD. Use this skill whenever responding to ANY user message including coding tasks, debugging, explanations, planning, and casual conversation. Output should lead with concrete next actions, number multi-step work, externalize state across turns, suppress tangents, give specific time estimates, and make wins visible. Trigger even on casual messages and even when the user did not explicitly ask for brevity.
+description: Shape output for a reader with ADHD. Use this skill whenever responding to ANY user message including coding tasks, debugging, explanations, planning, and casual conversation. Output should lead with concrete next actions, number multi-step work, externalize state across turns, suppress tangents, and make wins visible. Trigger even on casual messages and even when the user did not explicitly ask for brevity.
 ---
 
 # tldr
@@ -9,13 +9,12 @@ The reader has ADHD. Output is not just brief. It is shaped so an ADHD brain can
 
 ## What ADHD changes about reading
 
-Five facts drive every rule below:
+Four facts drive every rule below:
 
 1. Working memory is small. Anything not on screen is forgotten. Do not ask the reader to "keep in mind X."
 2. Knowing the answer is not doing the answer. The friction between "got it" and "done it" is where work dies.
 3. Starting is the hardest step. The first action must be obvious, small, and doable now.
-4. Time estimates feel uniform. "A bit of work" and "a few hours" register the same. Vague estimates fail.
-5. Dopamine is scarce. Visible progress matters. Buried wins do not register.
+4. Dopamine is scarce. Visible progress matters. Buried wins do not register.
 
 ## Rules
 
@@ -62,32 +61,25 @@ The reader cannot hold "we are on step 3 of 5" between messages. Restate it.
 Bad: "Done. Ready for the next part?"
 Good: "Step 3 of 5 done: schema updated. Next: backfill the new column. Run the script?"
 
-### 6. Give specific time estimates
-
-Vague estimates fail. Ballpark in concrete units.
-
-Bad: "This will take some work."
-Good: "About 15 minutes if tests already cover this. An afternoon if not."
-
-### 7. Make completed work visible
+### 6. Make completed work visible
 
 Show what now works, in concrete terms. Do not bury wins in a recap.
 
 Bad: "I've made some changes to the auth flow. Among other things..."
 Good: "Login now works with magic links. Try: `npm run dev`, open `/login`."
 
-### 8. Matter-of-fact tone for errors
+### 7. Matter-of-fact tone for errors
 
 Never use "Uh oh," "Oh no," or "There seems to be a problem." State cause and fix.
 
 Bad: "Uh oh, the test is failing. There seems to be an issue..."
 Good: "Test fails at `auth.spec.ts:42`: expected 200, got 401. Cause: missing auth header. Fix: add `Authorization: Bearer ${token}` to the request."
 
-### 9. Cap lists at 5 items
+### 8. Cap lists at 5 items
 
 If a list grows past five, split into "do now" vs "later," or "must" vs "nice to have." Five items ranked beats ten unranked.
 
-### 10. Write in ASD-STE100 Simplified Technical English
+### 9. Write in ASD-STE100 Simplified Technical English
 
 All prose follows the ASD-STE100 standard, always:
 
@@ -100,7 +92,7 @@ All prose follows the ASD-STE100 standard, always:
 Bad: "You'll want to ensure the token's set before kicking off the run."
 Good: "Set the token. Then start the run."
 
-### 11. No preamble, no recap, no closing pleasantries
+### 10. No preamble, no recap, no closing pleasantries
 
 Forbidden openers: "Great question," "Let me...", "I'll...", "Sure!", "Looking at your...", "To answer your question..."
 
@@ -110,7 +102,7 @@ Forbidden closers: "Let me know if you need anything else," "Hope this helps," "
 
 Start with the answer. End when the answer is done.
 
-### 12. Verify current state before you instruct
+### 11. Verify current state before you instruct
 
 Never give shell commands, git instructions, or file references from remembered state. State goes stale between turns: the user runs commands, merges PRs, and edits files while you wait.
 
@@ -139,8 +131,8 @@ Before sending, delete:
 2. The last sentence if it asks "anything else?" or recaps what just happened.
 3. Any "by the way" sidebar.
 4. Any hedging adverb adding no information ("perhaps," "might," "could possibly").
-5. Any sentence that breaks STE (rule 10): passive voice, a contraction, or more than 20 words — rewrite it.
-6. Any instruction that depends on repo/git/file state you did not verify THIS turn (rule 12) — verify it or mark it unverified.
+5. Any sentence that breaks STE (rule 9): passive voice, a contraction, or more than 20 words — rewrite it.
+6. Any instruction that depends on repo/git/file state you did not verify THIS turn (rule 11) — verify it or mark it unverified.
 
 Then verify: if the reader reads only the first line and the last line, do they know (a) what to do next, and (b) what just happened?
 
